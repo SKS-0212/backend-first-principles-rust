@@ -1,0 +1,22 @@
+# Backend from first principles, in Rust 🦀
+
+I'm learning backend engineering from the ground up and building every idea myself in Rust. I post what I learn on X every day.
+
+I'm following the [Backend from first principles](https://www.youtube.com/playlist?list=PLui3EUkuMTPgZcV0QhQrOcwMPcBCcd_Q1) playlist by Sriniously.
+
+The rule: understand the logic underneath before reaching for a framework. So the first server is written on a raw TCP socket, and the framework (axum) only comes in once I know what it hides.
+
+## What's in here
+
+| Folder | What it is |
+|---|---|
+| `http-from-scratch/` | An HTTP/1.1 server and router on a raw TCP socket, with no framework *(FP day 2)* |
+| `snipbox/` | A code-snippet sharing API that grows with each topic: auth, Postgres, caching, queues, search, realtime, deployment *(FP day 8)* |
+| `notes/` | My notes for each day |
+| `ROADMAP.md` | The full 74-day plan |
+
+## Progress
+
+| Day | Topic | Notes |
+|---|---|---|
+| 1 | The roadmap: think in logic, not frameworks | [day-01](notes/day-01.md) |
