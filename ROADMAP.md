@@ -307,4 +307,5 @@ Day 1/74 👇
 
 | Day | Date | Done | Post link |
 |---|---|---|---|
-| 1 | | | |
+| 1 | 2026-12-14 | ✅ Video, notes, repo, announcement | [post](https://x.com/sks_0212/status/2132196094163693592) |
+| 2 | 2026-12-15 | Videos 2–4, notes, echo server | |

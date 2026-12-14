@@ -20,3 +20,4 @@ The rule: understand the logic underneath before reaching for a framework. So th
 | Day | Topic | Notes |
 |---|---|---|
 | 1 | The roadmap: think in logic, not frameworks | [day-01](notes/day-01.md) |
+| 2 | What a backend is: a raw TCP echo server, one client at a time | [day-02](notes/day-02.md) |
