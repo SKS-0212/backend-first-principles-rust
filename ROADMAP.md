@@ -73,9 +73,9 @@ Segment times such as `0:00–0:26` are approximate splits of long videos. Stop 
 
 | Day | Video (segment) | Learn | Build in Rust | X post angle |
 |---|---|---|---|---|
-| 3 | V5 HTTP (0:00–0:26) | Client and server, statelessness, the request/response shape | Read raw bytes from the socket, parse the request line (method, path, version) | "Every HTTP request is just text. Here is one I caught on a raw socket." |
-| 4 | V5 HTTP (0:26–0:52) | Methods, headers, idempotency, CORS preflight | Parse headers into a `HashMap`, read the body using `Content-Length`, answer `OPTIONS` | "GET vs POST vs PUT: idempotency explained with curl." |
-| 5 | V5 HTTP (0:52–1:18) | Status codes, HTTP caching, compression, keep-alive, HTTPS | A `StatusCode` enum, `ETag` returning `304`, gzip with `flate2`, keep-alive loop | "I implemented ETag by hand. Here is how a 304 saves bandwidth." |
+| 3 | V5 HTTP (0:00–16:23) | What HTTP is, statelessness, its versions, the message shape, headers | Read raw bytes from the socket, parse the request line (method, path, version) | "Every HTTP request is just text. Here is one I caught on a raw socket." |
+| 4 | V5 HTTP (16:23–38:51) | Methods, headers, idempotency, CORS preflight | Parse headers into a `HashMap`, read the body using `Content-Length`, answer `OPTIONS` | "GET vs POST vs PUT: idempotency explained with curl." |
+| 5 | V5 HTTP (38:51–1:18:00) | Status codes, HTTP caching, compression, keep-alive, HTTPS | A `StatusCode` enum, `ETag` returning `304`, gzip with `flate2`, keep-alive loop | "I implemented ETag by hand. Here is how a 304 saves bandwidth." |
 | 6 | V6 Routing (24m) | Static and dynamic routes, query params, 404 vs 405 | A hand-written router: match method and path, capture `/users/:id`, parse `?q=` | "Writing a router from scratch taught me what frameworks do for free." |
 | 7 | **Recap 1** | Review week 1 | README for `http-from-scratch`, fix leftovers | Weekly thread: 6 things I learned about HTTP by not using a framework. |
 | 8 | (no video) | What axum hides: tokio, extractors, `Router` | Create `snipbox`. Port the same routes to axum with `Path`, `Query`, `/api/v1` nesting and a fallback | "My 200-line raw server vs 25 lines of axum: side by side." |
@@ -308,4 +308,5 @@ Day 1/74 👇
 | Day | Date | Done | Post link |
 |---|---|---|---|
 | 1 | 2026-12-14 | ✅ Video, notes, repo, announcement | [post](https://x.com/sks_0212/status/2132196094163693592) |
-| 2 | 2026-12-15 | Videos 2–4, notes, echo server | |
+| 2 | 2026-12-15 | ✅ Videos 2–4, notes, echo server | [post](https://x.com/sks_0212/status/2132578536250888562) |
+| 3 | 2026-12-16 | Video 5 to 16:23, notes, request-line parser | |
