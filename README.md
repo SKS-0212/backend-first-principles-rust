@@ -1,3 +1,7 @@
+---
+total: 74
+unit: days
+---
 # Backend from first principles, in Rust 🦀
 
 I'm learning backend engineering from the ground up and building every idea myself in Rust. I post what I learn on X every day.
