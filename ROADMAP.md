@@ -311,3 +311,4 @@ Day 1/74 👇
 | 2 | 2026-12-15 | ✅ Videos 2–4, notes, echo server | [post](https://x.com/sks_0212/status/2132578536250888562) |
 | 3 | 2026-12-16 | ✅ Video 5 to 16:23, notes, request-line parser | [post](https://x.com/sks_0212/status/2132921902482305251) |
 | 4 | 2026-12-17 | ✅ Video 5 to 38:51, notes, headers, body, `OPTIONS` | [post](https://x.com/sks_0212/status/2133294088128745573) |
+| 5 | 2026-12-18 | ✅ Video 5 finished, notes, `StatusCode`, ETag, gzip, keep-alive, threads | to post |

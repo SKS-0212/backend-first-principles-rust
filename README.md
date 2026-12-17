@@ -27,3 +27,4 @@ The rule: understand the logic underneath before reaching for a framework. So th
 | 2 | What a backend is: a raw TCP echo server, one client at a time | [day-02](notes/day-02.md) |
 | 3 | HTTP is text: reading and parsing a real request | [day-03](notes/day-03.md) |
 | 4 | Methods, idempotency and CORS: headers, full bodies, answering a preflight | [day-04](notes/day-04.md) |
+| 5 | Status codes, ETag and 304, gzip, keep-alive, a thread per client | [day-05](notes/day-05.md) |
