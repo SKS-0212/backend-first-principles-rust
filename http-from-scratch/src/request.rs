@@ -59,6 +59,22 @@ pub fn is_complete(data: &[u8]) -> bool {
     arrived >= promised
 }
 
+pub fn split_query(target: &str) -> (&str, HashMap<String, String>) {
+    let (path, query_text) = target.split_once('?').unwrap_or((target, ""));
+
+    let mut query = HashMap::new();
+
+    for pair in query_text.split('&') {
+        if pair.is_empty() {
+            continue;
+        }
+        let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
+        query.insert(name.to_string(), value.to_string());
+    }
+
+    (path, query)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -150,5 +166,26 @@ mod tests {
         assert!(is_complete(
             b"POST / HTTP/1.1\r\nContent-Length: 5\r\n\r\nhello!!"
         ));
+    }
+
+    #[test]
+    fn splits_the_query_from_the_path() {
+        let (path, query) = split_query("/users?page=2&sort=name");
+        assert_eq!(path, "/users");
+        assert_eq!(query.get("page").unwrap(), "2");
+        assert_eq!(query.get("sort").unwrap(), "name");
+    }
+
+    #[test]
+    fn a_path_without_a_query_gives_an_empty_map() {
+        let (path, query) = split_query("/users");
+        assert_eq!(path, "/users");
+        assert!(query.is_empty());
+    }
+
+    #[test]
+    fn a_name_without_a_value_is_empty_text() {
+        let (_, query) = split_query("/users?active");
+        assert_eq!(query.get("active").unwrap(), "");
     }
 }

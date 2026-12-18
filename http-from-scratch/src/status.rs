@@ -2,6 +2,8 @@ pub enum StatusCode {
     Ok,
     NotModified,
     BadRequest,
+    NotFound,
+    MethodNotAllowed,
 }
 
 impl StatusCode {
@@ -10,6 +12,8 @@ impl StatusCode {
             StatusCode::Ok => 200,
             StatusCode::NotModified => 304,
             StatusCode::BadRequest => 400,
+            StatusCode::NotFound => 404,
+            StatusCode::MethodNotAllowed => 405,
         }
     }
 
@@ -18,6 +22,8 @@ impl StatusCode {
             StatusCode::Ok => "OK",
             StatusCode::NotModified => "Not Modified",
             StatusCode::BadRequest => "Bad Request",
+            StatusCode::NotFound => "Not Found",
+            StatusCode::MethodNotAllowed => "Method Not Allowed",
         }
     }
 }

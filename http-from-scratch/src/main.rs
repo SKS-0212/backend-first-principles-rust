@@ -1,8 +1,11 @@
 mod compress;
 mod etag;
+mod handlers;
 mod request;
+mod routes;
 mod status;
 
+use crate::routes::{Route, RouteMatch};
 use status::StatusCode;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -12,6 +15,34 @@ use std::time::Duration;
 const CORS_HEADERS: &str = "Access-Control-Allow-Origin: http://127.0.0.1:7878\r\n\
     Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE\r\n\
     Access-Control-Allow-Headers: Content-Type\r\n";
+
+const ROUTES: &[Route] = &[
+    Route {
+        method: "GET",
+        path: "/",
+        handler: handlers::home,
+    },
+    Route {
+        method: "GET",
+        path: "/users",
+        handler: handlers::list_users,
+    },
+    Route {
+        method: "POST",
+        path: "/users",
+        handler: handlers::create_user,
+    },
+    Route {
+        method: "GET",
+        path: "/big",
+        handler: handlers::big,
+    },
+    Route {
+        method: "GET",
+        path: "/users/:id",
+        handler: handlers::get_user,
+    },
+];
 
 fn main() {
     let listener = TcpListener::bind("127.0.0.1:7878").unwrap();
@@ -85,24 +116,34 @@ fn handle_client(mut stream: TcpStream) {
                 println!("Content-Length: {:?}", header.get("content-length"));
                 println!("request body: {} bytes", request_body.len());
 
-                let body = if request.path == "/big" {
-                    "hello ".repeat(20_000)
-                } else {
-                    format!(
-                        "you asked of {} using {}, body: {}",
-                        request.path, request.method, request_body
-                    )
+                let (path, query) = request::split_query(&request.path);
+                let (status, body) = match routes::find_route(ROUTES, &request.method, path) {
+                    RouteMatch::Found(handler, params) => {
+                        println!("params: {params:?}");
+                        let context = routes::Context {
+                            params,
+                            query,
+                            body: request_body.to_string(),
+                        };
+                        (StatusCode::Ok, handler(&context))
+                    } // run the handler
+                    RouteMatch::MethodNotAllowed => (
+                        StatusCode::MethodNotAllowed,
+                        "method not allowed".to_string(),
+                    ),
+                    RouteMatch::NotFound => (StatusCode::NotFound, "not found".to_string()),
                 };
+                let found = matches!(status, StatusCode::Ok);
 
                 let etag = etag::make_etag(&body);
                 let etag_header = format!("ETag: {etag}\r\n");
 
                 let client_has_it = header.get("if-none-match") == Some(&etag);
 
-                if request.method == "GET" && client_has_it {
+                if found && request.method == "GET" && client_has_it {
                     (StatusCode::NotModified, etag_header, String::new())
                 } else {
-                    (StatusCode::Ok, etag_header, body)
+                    (status, etag_header, body)
                 }
             }
             _ => (
