@@ -117,22 +117,27 @@ fn handle_client(mut stream: TcpStream) {
                 println!("request body: {} bytes", request_body.len());
 
                 let (path, query) = request::split_query(&request.path);
-                let (status, body) = match routes::find_route(ROUTES, &request.method, path) {
-                    RouteMatch::Found(handler, params) => {
-                        println!("params: {params:?}");
-                        let context = routes::Context {
-                            params,
-                            query,
-                            body: request_body.to_string(),
-                        };
-                        (StatusCode::Ok, handler(&context))
-                    } // run the handler
-                    RouteMatch::MethodNotAllowed => (
-                        StatusCode::MethodNotAllowed,
-                        "method not allowed".to_string(),
-                    ),
-                    RouteMatch::NotFound => (StatusCode::NotFound, "not found".to_string()),
-                };
+                let (status, allow_header, body) =
+                    match routes::find_route(ROUTES, &request.method, path) {
+                        RouteMatch::Found(handler, params) => {
+                            println!("params: {params:?}");
+                            let context = routes::Context {
+                                params,
+                                query,
+                                body: request_body.to_string(),
+                            };
+                            let (status, body) = handler(&context); // run the handler
+                            (status, String::new(), body)
+                        }
+                        RouteMatch::MethodNotAllowed(allowed) => (
+                            StatusCode::MethodNotAllowed,
+                            format!("Allow: {}\r\n", allowed.join(", ")),
+                            "method not allowed".to_string(),
+                        ),
+                        RouteMatch::NotFound => {
+                            (StatusCode::NotFound, String::new(), "not found".to_string())
+                        }
+                    };
                 let found = matches!(status, StatusCode::Ok);
 
                 let etag = etag::make_etag(&body);
@@ -143,7 +148,7 @@ fn handle_client(mut stream: TcpStream) {
                 if found && request.method == "GET" && client_has_it {
                     (StatusCode::NotModified, etag_header, String::new())
                 } else {
-                    (status, etag_header, body)
+                    (status, format!("{allow_header}{etag_header}"), body)
                 }
             }
             _ => (

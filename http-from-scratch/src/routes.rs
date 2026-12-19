@@ -1,3 +1,4 @@
+use crate::status::StatusCode;
 use std::collections::HashMap;
 
 pub struct Context {
@@ -6,7 +7,7 @@ pub struct Context {
     pub body: String,
 }
 
-pub type Handler = fn(&Context) -> String;
+pub type Handler = fn(&Context) -> (StatusCode, String);
 
 pub struct Route {
     pub method: &'static str,
@@ -16,27 +17,27 @@ pub struct Route {
 
 pub enum RouteMatch {
     Found(Handler, HashMap<String, String>),
-    MethodNotAllowed,
+    MethodNotAllowed(Vec<&'static str>),
     NotFound,
 }
 
 pub fn find_route(routes: &[Route], method: &str, path: &str) -> RouteMatch {
-    let mut path_exists = false;
+    let mut allowed: Vec<&'static str> = Vec::new();
 
     for route in routes {
         if let Some(params) = match_path(route.path, path) {
-            path_exists = true;
-
             if route.method == method {
                 return RouteMatch::Found(route.handler, params);
             }
+
+            allowed.push(route.method);
         }
     }
 
-    if path_exists {
-        RouteMatch::MethodNotAllowed
-    } else {
+    if allowed.is_empty() {
         RouteMatch::NotFound
+    } else {
+        RouteMatch::MethodNotAllowed(allowed)
     }
 }
 
@@ -67,12 +68,12 @@ pub fn match_path(pattern: &str, path: &str) -> Option<HashMap<String, String>> 
 mod tests {
     use super::*;
 
-    fn list_users(_context: &Context) -> String {
-        "all users".to_string()
+    fn list_users(_context: &Context) -> (StatusCode, String) {
+        (StatusCode::Ok, "all users".to_string())
     }
 
-    fn create_user(_context: &Context) -> String {
-        "user created".to_string()
+    fn create_user(_context: &Context) -> (StatusCode, String) {
+        (StatusCode::Created, "user created".to_string())
     }
 
     const ROUTES: &[Route] = &[
@@ -98,12 +99,15 @@ mod tests {
         let RouteMatch::Found(handler, _) = find_route(ROUTES, "GET", "/users") else {
             panic!("GET /users was not found");
         };
-        assert_eq!(handler(&context), "all users");
+        assert_eq!(handler(&context), (StatusCode::Ok, "all users".to_string()));
 
         let RouteMatch::Found(handler, _) = find_route(ROUTES, "POST", "/users") else {
             panic!("POST /users was not found");
         };
-        assert_eq!(handler(&context), "user created");
+        assert_eq!(
+            handler(&context),
+            (StatusCode::Created, "user created".to_string())
+        );
     }
 
     #[test]
@@ -111,14 +115,6 @@ mod tests {
         assert!(matches!(
             find_route(ROUTES, "GET", "/banana"),
             RouteMatch::NotFound
-        ));
-    }
-
-    #[test]
-    fn known_path_with_another_method_is_not_allowed() {
-        assert!(matches!(
-            find_route(ROUTES, "DELETE", "/users"),
-            RouteMatch::MethodNotAllowed
         ));
     }
 
@@ -151,5 +147,13 @@ mod tests {
     #[test]
     fn an_empty_dynamic_part_does_not_match() {
         assert!(match_path("/users/:id", "/users/").is_none());
+    }
+
+    #[test]
+    fn known_path_with_another_method_lists_the_allowed_ones() {
+        let RouteMatch::MethodNotAllowed(allowed) = find_route(ROUTES, "DELETE", "/users") else {
+            panic!("DELETE /users should not be allowed");
+        };
+        assert_eq!(allowed, vec!["GET", "POST"]);
     }
 }
