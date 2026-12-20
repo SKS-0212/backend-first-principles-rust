@@ -15,7 +15,7 @@ The rule: understand the logic underneath before reaching for a framework. So th
 | Folder | What it is |
 |---|---|
 | [`http-from-scratch/`](http-from-scratch/README.md) | An HTTP/1.1 server and router on a raw TCP socket, with no framework *(FP day 2)* |
-| `snipbox/` | A code-snippet sharing API that grows with each topic: auth, Postgres, caching, queues, search, realtime, deployment *(FP day 8)* |
+| [`snipbox/`](snipbox/) | A code-snippet sharing API that grows with each topic: auth, Postgres, caching, queues, search, realtime, deployment *(FP day 8)* |
 | `notes/` | My notes for each day |
 | `ROADMAP.md` | The full 74-day plan |
 
@@ -30,3 +30,4 @@ The rule: understand the logic underneath before reaching for a framework. So th
 | 5 | Status codes, ETag and 304, gzip, keep-alive, a thread per client | [day-05](notes/day-05.md) |
 | 6 | Routing: a hand-written router with `/users/:id`, queries, 404 and 405 | [day-06](notes/day-06.md) |
 | 7 | Recap of week 1: `Allow` header, `201 Created`, the server's README | [day-07](notes/day-07.md) |
+| 8 | axum: the same routes in 37 lines, extractors, nested routes, async and await | [day-08](notes/day-08.md) |

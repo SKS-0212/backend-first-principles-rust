@@ -313,4 +313,5 @@ Day 1/74 👇
 | 4 | 2026-12-17 | ✅ Video 5 to 38:51, notes, headers, body, `OPTIONS` | [post](https://x.com/sks_0212/status/2133294088128745573) |
 | 5 | 2026-12-18 | ✅ Video 5 finished, notes, `StatusCode`, ETag, gzip, keep-alive, threads | [post](https://x.com/sks_0212/status/2133654868988657732) |
 | 6 | 2026-12-19 | ✅ Video 6, notes, router with dynamic routes and queries | [post](https://x.com/sks_0212/status/2134007183193129274) |
-| 7 | 2026-12-19 | ✅ Recap 1: `Allow` header, `201`, README for `http-from-scratch`, weekly thread | |
+| 7 | 2026-12-19 | ✅ Recap 1: `Allow` header, `201`, README for `http-from-scratch`, weekly thread | [thread](https://x.com/sks_0212/status/2134353076584894732) |
+| 8 | 2026-12-21 | ✅ `snipbox` started: the same routes with axum, extractors, `/api/v1`, fallback, async basics | |
