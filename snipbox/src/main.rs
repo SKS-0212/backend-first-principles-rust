@@ -1,27 +1,69 @@
-use axum::Router;
 use axum::extract::{Path, Query};
 use axum::http::StatusCode;
 use axum::routing::get;
-use std::collections::HashMap;
+use axum::{Json, Router};
+use serde::{Deserialize, Serialize};
 use tokio::net::TcpListener;
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct User {
+    id: u64,
+    full_name: String,
+    bio: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct NewUser {
+    full_name: String,
+    bio: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct UserQuery {
+    page: Option<u64>,
+}
+
+#[derive(Serialize)]
+struct UserPage {
+    page: u64,
+    users: Vec<User>,
+}
 
 async fn home() -> &'static str {
     "welcome"
 }
 
-async fn create_user(body: String) -> (StatusCode, String) {
-    (StatusCode::CREATED, format!("user created: {body}"))
+async fn create_user(Json(new_user): Json<NewUser>) -> (StatusCode, Json<User>) {
+    let user = User {
+        id: 1,
+        full_name: new_user.full_name,
+        bio: new_user.bio,
+    };
+    (StatusCode::CREATED, Json(user))
 }
 
-async fn get_user(Path(id): Path<u64>) -> String {
-    format!("user {id}")
+async fn get_user(Path(id): Path<u64>) -> Json<User> {
+    let user = User {
+        id,
+        full_name: "Sachin".to_string(),
+        bio: None,
+    };
+    Json(user)
 }
 
-async fn list_users(Query(query): Query<HashMap<String, String>>) -> String {
-    match query.get("page") {
-        Some(page) => format!("users, page {page}"),
-        _ => "all users".to_string(),
-    }
+async fn list_users(Query(query): Query<UserQuery>) -> Json<UserPage> {
+    let page = query.page.unwrap_or(1);
+    let user = User {
+        id: 42,
+        full_name: "Sachin".to_string(),
+        bio: None,
+    };
+    Json(UserPage {
+        page,
+        users: vec![user],
+    })
 }
 
 async fn not_found() -> (StatusCode, &'static str) {
