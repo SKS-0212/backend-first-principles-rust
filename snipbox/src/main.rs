@@ -1,3 +1,5 @@
+mod snippets;
+
 use axum::extract::{Path, Query};
 use axum::http::StatusCode;
 use axum::routing::get;
@@ -74,7 +76,8 @@ async fn not_found() -> (StatusCode, &'static str) {
 async fn main() {
     let api = Router::new()
         .route("/users", get(list_users).post(create_user))
-        .route("/users/{id}", get(get_user));
+        .route("/users/{id}", get(get_user))
+        .merge(snippets::router());
 
     let app = Router::new()
         .route("/", get(home))

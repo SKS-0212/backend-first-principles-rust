@@ -316,3 +316,4 @@ Day 1/74 👇
 | 7 | 2026-12-19 | ✅ Recap 1: `Allow` header, `201`, README for `http-from-scratch`, weekly thread | [thread](https://x.com/sks_0212/status/2134353076584894732) |
 | 8 | 2026-12-21 | ✅ `snipbox` started: the same routes with axum, extractors, `/api/v1`, fallback, async basics | [post](https://x.com/sks_0212/status/2135034075031470333) |
 | 9 | 2026-12-21 | ✅ Serialization: serde, `Json` in and out, the query as a struct, JSON vs binary | [post](https://x.com/sks_0212/status/2135411489653862867) |
+| 10 | 2026-12-22 | ✅ Snippet CRUD in memory: `Arc<RwLock<HashMap>>`, 201, 200, 204, 404, `type`, macros | [post](https://x.com/sks_0212/status/2135772446154498179) |

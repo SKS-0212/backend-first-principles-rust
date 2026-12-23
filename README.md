@@ -32,3 +32,4 @@ The rule: understand the logic underneath before reaching for a framework. So th
 | 7 | Recap of week 1: `Allow` header, `201 Created`, the server's README | [day-07](notes/day-07.md) |
 | 8 | axum: the same routes in 37 lines, extractors, nested routes, async and await | [day-08](notes/day-08.md) |
 | 9 | Serialization: serde, JSON in and out of axum, 415 vs 400 vs 422, JSON vs binary | [day-09](notes/day-09.md) |
+| 10 | Snippet CRUD kept in memory: shared state with `Arc<RwLock>`, 201, 200, 204 and 404 | [day-10](notes/day-10.md) |
