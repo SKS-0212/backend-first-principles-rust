@@ -1,3 +1,4 @@
+mod auth;
 mod snippets;
 
 use axum::extract::{Path, Query};
@@ -77,7 +78,8 @@ async fn main() {
     let api = Router::new()
         .route("/users", get(list_users).post(create_user))
         .route("/users/{id}", get(get_user))
-        .merge(snippets::router());
+        .merge(snippets::router())
+        .merge(auth::router());
 
     let app = Router::new()
         .route("/", get(home))

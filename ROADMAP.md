@@ -317,3 +317,4 @@ Day 1/74 👇
 | 8 | 2026-12-21 | ✅ `snipbox` started: the same routes with axum, extractors, `/api/v1`, fallback, async basics | [post](https://x.com/sks_0212/status/2135034075031470333) |
 | 9 | 2026-12-21 | ✅ Serialization: serde, `Json` in and out, the query as a struct, JSON vs binary | [post](https://x.com/sks_0212/status/2135411489653862867) |
 | 10 | 2026-12-22 | ✅ Snippet CRUD in memory: `Arc<RwLock<HashMap>>`, 201, 200, 204, 404, `type`, macros | [post](https://x.com/sks_0212/status/2135772446154498179) |
+| 11 | 2026-12-23 | ✅ Video 8 part 1, signup: argon2 hash in `spawn_blocking`, salt, 409 for a taken email, 422 for bad lengths | post |
