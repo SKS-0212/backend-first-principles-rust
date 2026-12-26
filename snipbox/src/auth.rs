@@ -10,16 +10,28 @@ use jsonwebtoken::{
     get_current_timestamp,
 };
 use serde::{Deserialize, Serialize};
+use sha2::digest::Output;
+use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 const JWT_SECRET: &[u8] = b"dev-only-secret-change-me";
 const TOKEN_LIFETIME_SECONDS: u64 = 15 * 60;
+const DUMMY_HASH: &str = "$argon2id$v=19$m=19456,t=2,p=1$Doi5ZOp/nHwP8yhs5X9jxw$9A8zuyFOSjpcnsbehmzqZNbfVCVyioKPK6wcY0h1CiI";
+const API_KEY_HEADER: &str = "x-api-key";
+
+#[derive(Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+enum Role {
+    User,
+    Admin,
+}
 
 struct Account {
     id: u64,
     email: String,
     password_hash: String,
+    role: Role,
 }
 
 #[derive(Deserialize)]
@@ -50,6 +62,7 @@ struct LoginView {
 struct AccountView {
     id: u64,
     email: String,
+    role: Role,
 }
 
 #[derive(Default)]
@@ -57,6 +70,27 @@ struct AuthStore {
     accounts: HashMap<String, Account>,
     sessions: HashMap<String, u64>,
     next_id: u64,
+    api_keys: HashMap<String, u64>,
+}
+
+#[derive(Serialize)]
+struct ApiKeyView {
+    key: String,
+}
+
+fn new_api_key() -> String {
+    format!("sk_{}", new_session_id())
+}
+
+fn hash_api_key(key: &str) -> String {
+    let digest: Output<Sha256> = Sha256::digest(key.as_bytes());
+    digest.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+fn user_id_from_api_key(header: &HeaderMap, store: &AuthStore) -> Option<u64> {
+    let key: &str = header.get(API_KEY_HEADER)?.to_str().ok()?;
+    let key_hash: String = hash_api_key(key);
+    store.api_keys.get(&key_hash).copied()
 }
 
 type AuthState = Arc<RwLock<AuthStore>>;
@@ -120,15 +154,24 @@ async fn signup(
         return Err(StatusCode::CONFLICT);
     }
     store.next_id += 1;
+
+    let role: Role = if store.next_id == 1 {
+        Role::Admin
+    } else {
+        Role::User
+    };
+
     let account: Account = Account {
         id: store.next_id,
         email: new.email,
         password_hash,
+        role,
     };
 
     let view: AccountView = AccountView {
         id: account.id,
         email: account.email.clone(),
+        role,
     };
 
     store.accounts.insert(account.email.clone(), account);
@@ -147,9 +190,9 @@ async fn login(
             .map(|account: &Account| (account.id, account.password_hash.clone()))
     };
 
-    let (id, stored_hash): (u64, String) = match found {
-        Some(pair) => pair,
-        None => return Err(StatusCode::UNAUTHORIZED),
+    let (id, stored_hash): (Option<u64>, String) = match found {
+        Some((id, hash)) => (Some(id), hash),
+        None => (None, DUMMY_HASH.to_string()),
     };
 
     let password: String = login.password;
@@ -159,6 +202,8 @@ async fn login(
     if !ok {
         return Err(StatusCode::UNAUTHORIZED);
     }
+
+    let id: u64 = id.ok_or(StatusCode::UNAUTHORIZED)?;
 
     let session_id: String = new_session_id();
     let mut store: RwLockWriteGuard<AuthStore> = state.write().unwrap();
@@ -207,10 +252,57 @@ impl FromRequestParts<AuthState> for AuthUser {
         }
 
         let store: RwLockReadGuard<AuthStore> = state.read().unwrap();
+        if let Some(id) = user_id_from_api_key(&parts.headers, &store) {
+            return Ok(AuthUser { id });
+        }
+
         let id: u64 =
             user_id_from_session(&parts.headers, &store).ok_or(StatusCode::UNAUTHORIZED)?;
         Ok(AuthUser { id })
     }
+}
+
+struct AdminUser;
+
+impl FromRequestParts<AuthState> for AdminUser {
+    type Rejection = StatusCode;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &AuthState,
+    ) -> Result<Self, Self::Rejection> {
+        let user: AuthUser = AuthUser::from_request_parts(parts, state).await?;
+
+        let store: RwLockReadGuard<AuthStore> = state.read().unwrap();
+        let account: &Account = store
+            .accounts
+            .values()
+            .find(|account| account.id == user.id)
+            .ok_or(StatusCode::UNAUTHORIZED)?;
+
+        if account.role != Role::Admin {
+            return Err(StatusCode::FORBIDDEN);
+        }
+        Ok(AdminUser)
+    }
+}
+
+async fn list_accounts(
+    State(state): State<AuthState>,
+    _admin: AdminUser,
+) -> Json<Vec<AccountView>> {
+    let store: RwLockReadGuard<AuthStore> = state.read().unwrap();
+    let mut views: Vec<AccountView> = store
+        .accounts
+        .values()
+        .map(|account| AccountView {
+            id: account.id,
+            email: account.email.clone(),
+            role: account.role,
+        })
+        .collect();
+    views.sort_by_key(|view| view.id);
+    Json(views)
 }
 
 async fn me(
@@ -229,6 +321,7 @@ async fn me(
     let view: AccountView = AccountView {
         id: account.id,
         email: account.email.clone(),
+        role: account.role,
     };
 
     Ok(Json(view))
@@ -247,6 +340,18 @@ async fn logout(
     (StatusCode::NO_CONTENT, [(SET_COOKIE, cookie)])
 }
 
+async fn create_api_key(
+    State(state): State<AuthState>,
+    user: AuthUser,
+) -> (StatusCode, Json<ApiKeyView>) {
+    let key: String = new_api_key();
+    let key_hash: String = hash_api_key(&key);
+
+    let mut store: RwLockWriteGuard<AuthStore> = state.write().unwrap();
+    store.api_keys.insert(key_hash, user.id);
+    (StatusCode::CREATED, Json(ApiKeyView { key }))
+}
+
 pub fn router() -> Router {
     let state: AuthState = AuthState::default();
     Router::new()
@@ -254,5 +359,7 @@ pub fn router() -> Router {
         .route("/login", post(login))
         .route("/me", get(me))
         .route("/logout", post(logout))
+        .route("/admin/accounts", get(list_accounts))
+        .route("/api-keys", post(create_api_key))
         .with_state(state)
 }

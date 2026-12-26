@@ -35,3 +35,4 @@ The rule: understand the logic underneath before reaching for a framework. So th
 | 10 | Snippet CRUD kept in memory: shared state with `Arc<RwLock>`, 201, 200, 204 and 404 | [day-10](notes/day-10.md) |
 | 11 | Auth part 1: sessions vs tokens, signup with argon2 inside `spawn_blocking`, 409 and 422 | [day-11](notes/day-11.md) |
 | 12 | Auth part 2: login with a session cookie and a JWT, `/me`, logout, an `AuthUser` extractor | [day-12](notes/day-12.md) |
+| 13 | Auth part 3: timing leak fixed with a dummy hash, roles, an `AdminUser` extractor for 401 vs 403, API keys hashed with SHA-256 | [day-13](notes/day-13.md) |
