@@ -36,3 +36,4 @@ The rule: understand the logic underneath before reaching for a framework. So th
 | 11 | Auth part 1: sessions vs tokens, signup with argon2 inside `spawn_blocking`, 409 and 422 | [day-11](notes/day-11.md) |
 | 12 | Auth part 2: login with a session cookie and a JWT, `/me`, logout, an `AuthUser` extractor | [day-12](notes/day-12.md) |
 | 13 | Auth part 3: timing leak fixed with a dummy hash, roles, an `AdminUser` extractor for 401 vs 403, API keys hashed with SHA-256 | [day-13](notes/day-13.md) |
+| 14 | Recap of week 2: 15 auth tests with `oneshot`, argon2 optimized in debug builds, clippy clean | [day-14](notes/day-14.md) |

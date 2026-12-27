@@ -140,7 +140,7 @@ async fn signup(
 ) -> Result<(StatusCode, Json<AccountView>), StatusCode> {
     let length: usize = new.password.len();
 
-    if length < 8 || length > 128 {
+    if !(8..=128).contains(&length) {
         return Err(StatusCode::UNPROCESSABLE_ENTITY);
     }
 
@@ -363,3 +363,6 @@ pub fn router() -> Router {
         .route("/api-keys", post(create_api_key))
         .with_state(state)
 }
+
+#[cfg(test)]
+mod tests;

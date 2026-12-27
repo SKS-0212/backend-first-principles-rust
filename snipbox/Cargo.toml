@@ -16,3 +16,13 @@ tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "net", "t
 [dev-dependencies]
 flate2 = "1.1.11"
 postcard = { version = "1.2.0", features = ["use-std"] }
+tower = { version = "0.5.3", features = ["util"] }
+
+# argon2 is slow on purpose, and in a debug build it is 20x slower again
+# (333 ms vs 17 ms per hash). Optimize just the hashing crates, so
+# `cargo run` and `cargo test` stay fast and the rest still builds quickly.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
