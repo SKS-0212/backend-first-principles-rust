@@ -1,3 +1,4 @@
+use crate::fields::SnippetTitle;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::routing::get;
@@ -16,7 +17,7 @@ struct Snippet {
 
 #[derive(Deserialize)]
 struct NewSnippet {
-    title: String,
+    title: SnippetTitle,
     language: String,
     code: String,
 }
@@ -37,7 +38,7 @@ async fn create_snippet(
     store.next_id += 1;
     let snippet: Snippet = Snippet {
         id: store.next_id,
-        title: new.title,
+        title: new.title.into_string(),
         language: new.language,
         code: new.code,
     };
@@ -72,7 +73,7 @@ async fn update_snippet(
     let mut store: RwLockWriteGuard<Store> = state.write().unwrap();
     match store.snippets.get_mut(&id) {
         Some(snippet) => {
-            snippet.title = new.title;
+            snippet.title = new.title.into_string();
             snippet.language = new.language;
             snippet.code = new.code;
             Ok(Json(snippet.clone()))

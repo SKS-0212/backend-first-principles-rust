@@ -1,3 +1,4 @@
+use crate::fields::Email;
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 use axum::extract::{FromRequestParts, State};
 use axum::http::header::{AUTHORIZATION, COOKIE, SET_COOKIE};
@@ -36,7 +37,7 @@ struct Account {
 
 #[derive(Deserialize)]
 struct NewAccount {
-    email: String,
+    email: Email,
     password: String,
 }
 
@@ -150,7 +151,7 @@ async fn signup(
         .unwrap();
 
     let mut store: RwLockWriteGuard<AuthStore> = state.write().unwrap();
-    if store.accounts.contains_key(&new.email) {
+    if store.accounts.contains_key(new.email.as_str()) {
         return Err(StatusCode::CONFLICT);
     }
     store.next_id += 1;
@@ -163,7 +164,7 @@ async fn signup(
 
     let account: Account = Account {
         id: store.next_id,
-        email: new.email,
+        email: new.email.into_string(),
         password_hash,
         role,
     };

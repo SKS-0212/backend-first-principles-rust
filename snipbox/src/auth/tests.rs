@@ -436,3 +436,17 @@ fn dummy_hash_uses_the_same_argon2_settings_as_real_hashes() {
     assert!(real.starts_with(settings));
     assert!(DUMMY_HASH.starts_with(settings));
 }
+
+#[tokio::test]
+async fn bad_email_is_422_with_the_reason() {
+    let app: Router = router();
+    let body: Value = json!({ "email": "no-at-sign", "password": PASSWORD });
+    let response: Response<Body> = send(&app, post_json("/signup", body)).await;
+
+    assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+
+    let bytes: axum::body::Bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    let text: String = String::from_utf8(bytes.to_vec()).unwrap();
+    println!("{text}");
+    assert!(text.contains("email must contain @"), "got: {text}");
+}

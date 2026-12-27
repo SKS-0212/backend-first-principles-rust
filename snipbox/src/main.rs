@@ -1,4 +1,5 @@
 mod auth;
+pub mod fields;
 mod snippets;
 
 use axum::extract::{Path, Query};

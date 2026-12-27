@@ -321,3 +321,4 @@ Day 1/74 👇
 | 12 | 2026-12-25 | ✅ Video 8 part 2: login with argon2 verify, session cookie (`HttpOnly`, `SameSite`), JWT, `/me`, logout, `AuthUser` extractor | [post](https://x.com/sks_0212/status/2136503466524877035) |
 | 13 | 2026-12-26 | ✅ Video 8 part 3: login timing leak fixed (dummy argon2 hash), `Role`, `AdminUser` extractor (401 vs 403), API keys stored as SHA-256 | [post](https://x.com/sks_0212/status/2136842054126993425) |
 | 14 | 2026-12-27 | ✅ Recap 2: 15 auth tests (`tower` `oneshot`), the timing test proven against the old bug, argon2 at `opt-level = 3` in debug, clippy clean, weekly thread | [thread](https://x.com/sks_0212/status/2137158100121702855) |
+| 15 | 2026-12-28 | ✅ Video 9 part 1: syntactic, semantic and type validation; `Email` and `SnippetTitle` newtypes (private field + `TryFrom` + `#[serde(try_from)]`), a bad value is a 422 before the handler runs. `Username` skipped (no usernames yet) | post link to come |

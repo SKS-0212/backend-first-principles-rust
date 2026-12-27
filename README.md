@@ -37,3 +37,4 @@ The rule: understand the logic underneath before reaching for a framework. So th
 | 12 | Auth part 2: login with a session cookie and a JWT, `/me`, logout, an `AuthUser` extractor | [day-12](notes/day-12.md) |
 | 13 | Auth part 3: timing leak fixed with a dummy hash, roles, an `AdminUser` extractor for 401 vs 403, API keys hashed with SHA-256 | [day-13](notes/day-13.md) |
 | 14 | Recap of week 2: 15 auth tests with `oneshot`, argon2 optimized in debug builds, clippy clean | [day-14](notes/day-14.md) |
+| 15 | Validation part 1: syntactic, semantic and type checks; `Email` and `SnippetTitle` newtypes with `TryFrom` (parse, don't validate), 422 at the door | [day-15](notes/day-15.md) |
