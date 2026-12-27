@@ -320,4 +320,4 @@ Day 1/74 👇
 | 11 | 2026-12-23 | ✅ Video 8 part 1, signup: argon2 hash in `spawn_blocking`, salt, 409 for a taken email, 422 for bad lengths | [post](https://x.com/sks_0212/status/2136133960875028775) |
 | 12 | 2026-12-25 | ✅ Video 8 part 2: login with argon2 verify, session cookie (`HttpOnly`, `SameSite`), JWT, `/me`, logout, `AuthUser` extractor | [post](https://x.com/sks_0212/status/2136503466524877035) |
 | 13 | 2026-12-26 | ✅ Video 8 part 3: login timing leak fixed (dummy argon2 hash), `Role`, `AdminUser` extractor (401 vs 403), API keys stored as SHA-256 | [post](https://x.com/sks_0212/status/2136842054126993425) |
-| 14 | 2026-12-27 | ✅ Recap 2: 15 auth tests (`tower` `oneshot`), the timing test proven against the old bug, argon2 at `opt-level = 3` in debug, clippy clean, weekly thread | thread |
+| 14 | 2026-12-27 | ✅ Recap 2: 15 auth tests (`tower` `oneshot`), the timing test proven against the old bug, argon2 at `opt-level = 3` in debug, clippy clean, weekly thread | [thread](https://x.com/sks_0212/status/2137158100121702855) |
