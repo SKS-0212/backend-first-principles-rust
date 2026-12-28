@@ -2,6 +2,8 @@ use serde::Deserialize;
 
 const EMAIL_MAX_LENGTH: usize = 254;
 const TITLE_MAX_CHARS: usize = 100;
+const PASSWORD_MIN_LENGTH: usize = 8;
+const PASSWORD_MAX_LENGTH: usize = 128;
 
 #[derive(Debug, Deserialize)]
 #[serde(try_from = "String")]
@@ -21,6 +23,8 @@ impl TryFrom<String> for Email {
     type Error = &'static str;
 
     fn try_from(text: String) -> Result<Self, Self::Error> {
+        let text: String = text.trim().to_lowercase();
+
         if text.is_empty() || text.len() > EMAIL_MAX_LENGTH {
             return Err("email must be 1 to 254 bytes long");
         }
@@ -73,6 +77,27 @@ impl TryFrom<String> for SnippetTitle {
         }
 
         Ok(SnippetTitle(text))
+    }
+}
+
+pub struct Password(String);
+
+impl Password {
+    pub fn into_string(self) -> String {
+        self.0
+    }
+}
+
+impl TryFrom<String> for Password {
+    type Error = &'static str;
+
+    fn try_from(text: String) -> Result<Self, Self::Error> {
+        let length: usize = text.len();
+        if !(PASSWORD_MIN_LENGTH..=PASSWORD_MAX_LENGTH).contains(&length) {
+            return Err("password must be 8 to 128 bytes long");
+        }
+
+        Ok(Password(text))
     }
 }
 
@@ -130,5 +155,10 @@ mod tests {
             let result: Result<SnippetTitle, &'static str> = SnippetTitle::try_from(text.clone());
             assert!(result.is_err(), "{text:?} should be rejected");
         }
+    }
+    #[test]
+    fn email_is_trimmed_and_lowercased() {
+        let email: Email = Email::try_from(String::from("  A@X.Com ")).unwrap();
+        assert_eq!(email.as_str(), "a@x.com");
     }
 }

@@ -1,6 +1,7 @@
 mod auth;
 pub mod fields;
 mod snippets;
+mod validation;
 
 use axum::extract::{Path, Query};
 use axum::http::StatusCode;

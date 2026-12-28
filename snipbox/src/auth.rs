@@ -1,4 +1,5 @@
-use crate::fields::Email;
+use crate::fields::{Email, Password};
+use crate::validation::{FieldErrors, ValidJson, Validate};
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 use axum::extract::{FromRequestParts, State};
 use axum::http::header::{AUTHORIZATION, COOKIE, SET_COOKIE};
@@ -36,14 +37,42 @@ struct Account {
 }
 
 #[derive(Deserialize)]
-struct NewAccount {
-    email: Email,
+struct SignupBody {
+    email: String,
     password: String,
+}
+
+struct Signup {
+    email: Email,
+    password: Password,
+}
+
+impl Validate for Signup {
+    type Raw = SignupBody;
+
+    fn validate(raw: Self::Raw) -> Result<Self, FieldErrors> {
+        let email: Result<Email, &'static str> = Email::try_from(raw.email);
+        let password: Result<Password, &'static str> = Password::try_from(raw.password);
+
+        match (email, password) {
+            (Ok(email), Ok(password)) => Ok(Signup { email, password }),
+            (email, password) => {
+                let mut errors: FieldErrors = FieldErrors::default();
+                if let Err(message) = email {
+                    errors.add("email", message);
+                }
+                if let Err(message) = password {
+                    errors.add("password", message);
+                }
+                Err(errors)
+            }
+        }
+    }
 }
 
 #[derive(Deserialize)]
 struct LoginRequest {
-    email: String,
+    email: Email,
     password: String,
 }
 #[derive(Serialize, Deserialize)]
@@ -137,15 +166,9 @@ fn new_token(user_id: u64) -> String {
 
 async fn signup(
     State(state): State<AuthState>,
-    Json(new): Json<NewAccount>,
+    ValidJson(new): ValidJson<Signup>,
 ) -> Result<(StatusCode, Json<AccountView>), StatusCode> {
-    let length: usize = new.password.len();
-
-    if !(8..=128).contains(&length) {
-        return Err(StatusCode::UNPROCESSABLE_ENTITY);
-    }
-
-    let password: String = new.password;
+    let password: String = new.password.into_string();
     let password_hash: String = tokio::task::spawn_blocking(move || hash_password(&password))
         .await
         .unwrap();
@@ -187,7 +210,7 @@ async fn login(
         let store: RwLockReadGuard<AuthStore> = state.read().unwrap();
         store
             .accounts
-            .get(&login.email)
+            .get(login.email.as_str())
             .map(|account: &Account| (account.id, account.password_hash.clone()))
     };
 
@@ -215,7 +238,7 @@ async fn login(
 
     let view: LoginView = LoginView {
         id,
-        email: login.email,
+        email: login.email.into_string(),
         token: new_token(id),
     };
 

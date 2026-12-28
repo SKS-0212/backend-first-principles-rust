@@ -38,3 +38,4 @@ The rule: understand the logic underneath before reaching for a framework. So th
 | 13 | Auth part 3: timing leak fixed with a dummy hash, roles, an `AdminUser` extractor for 401 vs 403, API keys hashed with SHA-256 | [day-13](notes/day-13.md) |
 | 14 | Recap of week 2: 15 auth tests with `oneshot`, argon2 optimized in debug builds, clippy clean | [day-14](notes/day-14.md) |
 | 15 | Validation part 1: syntactic, semantic and type checks; `Email` and `SnippetTitle` newtypes with `TryFrom` (parse, don't validate), 422 at the door | [day-15](notes/day-15.md) |
+| 16 | Validation part 2: trim and lowercase before checking, a `Password` type, every error at once with a `Validate` trait and a `ValidJson<T>` extractor, JSON 422 | [day-16](notes/day-16.md) |

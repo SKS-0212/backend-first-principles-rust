@@ -450,3 +450,87 @@ async fn bad_email_is_422_with_the_reason() {
     println!("{text}");
     assert!(text.contains("email must contain @"), "got: {text}");
 }
+
+#[tokio::test]
+async fn email_case_and_spaces_do_not_make_a_new_account() {
+    let app: Router = router();
+    assert_eq!(
+        sign_up(&app, "Asha@X.com", PASSWORD).await,
+        StatusCode::CREATED
+    );
+    assert_eq!(
+        sign_up(&app, "asha@x.com", PASSWORD).await,
+        StatusCode::CONFLICT
+    );
+
+    let response: Response<Body> = log_in(&app, "  ASHA@x.COM ", PASSWORD).await;
+    assert_eq!(response.status(), StatusCode::OK);
+
+    let json: Value = body_json(response).await;
+    assert_eq!(json["email"], "asha@x.com");
+}
+
+#[test]
+fn signup_validate_collects_every_error() {
+    let raw: SignupBody = SignupBody {
+        email: String::from("no-at-sign"),
+        password: String::from("short"),
+    };
+    let errors: FieldErrors = match Signup::validate(raw) {
+        Ok(_) => panic!("a bad email and a bad password should fail"),
+        Err(errors) => errors,
+    };
+    let text: String = format!("{errors:?}");
+    println!("{text}");
+    assert_eq!(
+        text,
+        r#"FieldErrors({"email": "email must contain @", "password": "password must be 8 to 128 bytes long"})"#
+    );
+}
+
+#[test]
+fn signup_validate_cleans_the_email_but_not_the_password() {
+    let raw: SignupBody = SignupBody {
+        email: String::from("  Asha@X.com "),
+        password: String::from(" hunter42 "),
+    };
+    let signup: Signup = match Signup::validate(raw) {
+        Ok(signup) => signup,
+        Err(errors) => panic!("should be valid, got {errors:?}"),
+    };
+    assert_eq!(signup.email.as_str(), "asha@x.com");
+    assert_eq!(signup.password.into_string(), " hunter42 ");
+}
+
+#[tokio::test]
+async fn signup_with_two_bad_fields_lists_both() {
+    let app: Router = router();
+    let body: Value = json!({ "email": "no-at-sign", "password": "short" });
+    let response: Response<Body> = send(&app, post_json("/signup", body)).await;
+    assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+
+    let json: Value = body_json(response).await;
+    println!("{json}");
+    assert_eq!(json["errors"]["email"], "email must contain @");
+    assert_eq!(
+        json["errors"]["password"],
+        "password must be 8 to 128 bytes long"
+    );
+}
+
+#[tokio::test]
+async fn broken_json_is_400_with_a_json_error() {
+    let app: Router = router();
+    let request: Request<Body> = Request::builder()
+        .method("POST")
+        .uri("/signup")
+        .header("content-type", "application/json")
+        .body(Body::from(r#"{"email": "#))
+        .unwrap();
+    let response: Response<Body> = send(&app, request).await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+
+    let json: Value = body_json(response).await;
+    println!("{json}");
+    assert!(json["errors"]["body"].is_string());
+}
