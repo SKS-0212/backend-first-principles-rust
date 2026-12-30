@@ -1,10 +1,13 @@
 mod auth;
 pub mod fields;
+mod middleware;
 mod snippets;
 mod validation;
 
-use axum::extract::{Path, Query};
+use crate::middleware::RequestId;
+use axum::extract::{Extension, Path, Query};
 use axum::http::StatusCode;
+use axum::middleware::from_fn;
 use axum::routing::get;
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
@@ -71,8 +74,11 @@ async fn list_users(Query(query): Query<UserQuery>) -> Json<UserPage> {
     })
 }
 
-async fn not_found() -> (StatusCode, &'static str) {
-    (StatusCode::NOT_FOUND, "not found")
+async fn not_found(Extension(request_id): Extension<RequestId>) -> (StatusCode, String) {
+    (
+        StatusCode::NOT_FOUND,
+        format!("not found (request id {})", request_id.0),
+    )
 }
 
 #[tokio::main]
@@ -86,7 +92,8 @@ async fn main() {
     let app = Router::new()
         .route("/", get(home))
         .nest("/api/v1", api)
-        .fallback(not_found);
+        .fallback(not_found)
+        .layer(from_fn(middleware::log_request));
 
     let listener = TcpListener::bind("127.0.0.1:7878").await.unwrap();
     println!("listening on http://127.0.0.1:7878");
