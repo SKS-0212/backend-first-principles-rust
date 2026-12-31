@@ -41,3 +41,4 @@ The rule: understand the logic underneath before reaching for a framework. So th
 | 16 | Validation part 2: trim and lowercase before checking, a `Password` type, every error at once with a `Validate` trait and a `ValidJson<T>` extractor, JSON 422 | [day-16](notes/day-16.md) |
 | 17 | Layers: snippets split into handler, service and repo, with tests first; the service has its own error, one `status_for` turns it into a status code | [day-17](notes/day-17.md) |
 | 18 | Middleware and request context: one `log_request` layer that logs and times every request, gives it an `x-request-id`, and leaves a `RequestId` in the request extensions for handlers | [day-18](notes/day-18.md) |
+| 19 | REST design, part 1: resources, URI rules, safe and idempotent methods; the whole snipbox API reviewed and redesigned in [`snipbox/docs/api.md`](snipbox/docs/api.md) | [day-19](notes/day-19.md) |
