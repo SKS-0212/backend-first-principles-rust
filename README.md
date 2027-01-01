@@ -42,3 +42,4 @@ The rule: understand the logic underneath before reaching for a framework. So th
 | 17 | Layers: snippets split into handler, service and repo, with tests first; the service has its own error, one `status_for` turns it into a status code | [day-17](notes/day-17.md) |
 | 18 | Middleware and request context: one `log_request` layer that logs and times every request, gives it an `x-request-id`, and leaves a `RequestId` in the request extensions for handlers | [day-18](notes/day-18.md) |
 | 19 | REST design, part 1: resources, URI rules, safe and idempotent methods; the whole snipbox API reviewed and redesigned in [`snipbox/docs/api.md`](snipbox/docs/api.md) | [day-19](notes/day-19.md) |
+| 20 | Pagination, filtering, sorting: `GET /snippets?language=&sort=&page=&limit=` returns `{ data, page, limit, total }`; sort, filter, count, then page; offset now, cursor on the database days | [day-20](notes/day-20.md) |

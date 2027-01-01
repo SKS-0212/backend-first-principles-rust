@@ -5,13 +5,29 @@ mod tests;
 
 use crate::fields::SnippetTitle;
 use crate::snippets::service::SnippetError;
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
 use repo::MemoryRepo;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
+
+#[derive(Deserialize)]
+struct ListQuery {
+    page: Option<usize>,
+    limit: Option<usize>,
+    language: Option<String>,
+    sort: Option<String>,
+}
+
+#[derive(Serialize)]
+struct SnippetPage {
+    data: Vec<Snippet>,
+    page: usize,
+    limit: usize,
+    total: usize,
+}
 
 #[derive(Clone, Serialize)]
 struct Snippet {
@@ -55,8 +71,12 @@ async fn get_snippet(
     Ok(Json(snippet))
 }
 
-async fn list_snippets(State(repo): State<AppState>) -> Json<Vec<Snippet>> {
-    let list: Vec<Snippet> = service::list(&repo);
+async fn list_snippets(
+    State(repo): State<AppState>,
+    Query(query): Query<ListQuery>,
+) -> Json<SnippetPage> {
+    let list: SnippetPage =
+        service::list(&repo, query.page, query.limit, query.language, query.sort);
     Json(list)
 }
 

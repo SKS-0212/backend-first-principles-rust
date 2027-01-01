@@ -83,7 +83,7 @@ Every response has an `x-request-id` header (day 18).
 
 | Method | Path | Auth | Body | Success | Errors |
 |---|---|---|---|---|---|
-| GET | `/snippets` | none | none | 200 `[snippet]`, sorted by id | none |
+| GET | `/snippets` | none | none | 200 `{ data, page, limit, total }` (since day 20) | 400 (bad number) |
 | POST | `/snippets` | none | `{ title, language, code }` | 201 `snippet` | 422 |
 | GET | `/snippets/{id}` | none | none | 200 `snippet` | 404 |
 | PUT | `/snippets/{id}` | none | `{ title, language, code }` | 200 `snippet` | 404, 422 |
@@ -156,7 +156,7 @@ Keys need an id and a name so they can be listed and revoked. Only the SHA-256 o
 
 | Method | Path | Auth | Body | Success | Errors | Idempotent |
 |---|---|---|---|---|---|---|
-| GET | `/snippets` | none | none | 200 page of snippets | 422 (bad query) | yes |
+| GET | `/snippets` | none | none | 200 `{ data, page, limit, total }` | 400 (bad number) | yes |
 | POST | `/snippets` | any | `{ title, language, code, tags }` | 201 snippet + `Location` | 401, 422 | no |
 | GET | `/snippets/{id}` | none | none | 200 snippet | 404 | yes |
 | PUT | `/snippets/{id}` | owner | all fields | 200 snippet | 401, 403, 404, 422 | yes |
@@ -170,24 +170,33 @@ A snippet becomes `{ id, title, language, code, tags, owner_id, created_at, upda
 - `fork` is a **custom action**: no HTTP method means "copy". It's a `POST` on a sub-path, a verb, and that's the accepted way to do it. Keep custom actions rare.
 - Reading stays open to everyone. Snippets are meant to be shared.
 
-### Shaping the list (day 20)
+### Shaping the list (built on day 20)
 
 ```
-GET /snippets?language=rust&tag=async&owner=me&sort=-created_at&limit=20&cursor=...
+GET /snippets?language=rust&sort=-id&page=2&limit=20
 ```
 
-| Param | Meaning |
-|---|---|
-| `language`, `tag`, `owner` | filters |
-| `sort` | field name; a `-` in front means newest or biggest first |
-| `limit` | page size, 1 to 100, default 20 |
-| `page` or `cursor` | which page; day 20 compares offset and cursor and picks one |
+| Param | Meaning | If missing or odd |
+|---|---|---|
+| `language` | only snippets in this language | missing: all languages |
+| `sort` | `id`, `-id`, `title`, `-title`; a `-` means biggest first | missing or unknown: `id` |
+| `page` | which page, from 1 | missing or 0: page 1 |
+| `limit` | page size | missing: 20; kept within 1 to 100 |
+| `tag`, `owner` | filters, once tags (day 24) and owners exist | |
+
+A `page` or `limit` that isn't a number (`?page=abc`) is a 400, from axum's `Query`.
+
+The order inside the service is fixed: **sort, then filter, then count `total`, then skip and take**. Paging before the filter or the sort gives wrong pages, and counting after the paging gives a `total` of one page.
 
 The response wraps the list so there's room for paging info:
 
 ```json
-{ "data": [ ... ], "next_cursor": "..." }
+{ "data": [ ... ], "page": 2, "limit": 20, "total": 45 }
 ```
+
+From `total` and `limit` a client can work out the number of pages.
+
+**Offset, not cursor, for now.** Page numbers are simple and let a client jump to page 7. Their weak spot: if a snippet is added while someone is paging, everything shifts by one and an item shows up twice. A cursor (`?after=60`, "start after the last one I saw") doesn't shift, and a database can jump straight to it with an index, while `OFFSET 100000` still walks past 100,000 rows. Cursor paging is worth it on the database days, with real data to measure (days 25 and 27).
 
 ### Tags
 
@@ -227,7 +236,8 @@ Every error, from every endpoint:
 
 | Change | Day |
 |---|---|
-| Filters, sorting, paging, the `{ data, next_cursor }` wrapper | 20 |
+| Filters, sorting, paging, the `{ data, page, limit, total }` wrapper | 20 (done) |
+| Cursor paging, compared with offset on real data | 25–27 |
 | One error body, `PATCH`, `fork`, `Location` on 201 | 22 |
 | Accounts, sessions and API keys moved to the new paths, `/users` removed | 22 (with the error body, so the clients change once) |
 | Snippet owners, login required for writes, 403 for non-owners | 24 (the schema adds `owner_id`) |
